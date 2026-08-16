@@ -8,6 +8,7 @@
 import { API_BASE } from '../constants';
 import type { CardOption, CardOverrides } from '@/types';
 import { extractMpcIdentifierFromImageId } from './mpcAutofillApi';
+import { sha256Hex } from './hash';
 
 // ============================================================================
 // Types
@@ -609,9 +610,6 @@ export async function calculateStateHash(
 
     const json = JSON.stringify(state);
 
-    // valid simple hash for this purpose (SHA-256 is good but async)
     const msgBuffer = new TextEncoder().encode(json);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    return sha256Hex(msgBuffer);
 }

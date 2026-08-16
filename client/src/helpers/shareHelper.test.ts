@@ -4,6 +4,7 @@ import {
     serializeSettings,
     getShareWarnings,
     deserializeForImport,
+    calculateStateHash,
     type ShareData,
 } from './shareHelper';
 import type { CardOption } from '@/types';
@@ -20,6 +21,27 @@ vi.mock('./mpcAutofillApi', () => ({
         return null;
     }),
 }));
+
+it('hashes project state when crypto.subtle is unavailable', async () => {
+    const cryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+
+    Object.defineProperty(globalThis, 'crypto', {
+        value: {},
+        configurable: true,
+    });
+
+    try {
+        await expect(calculateStateHash([], {})).resolves.toBe(
+            '61a9820d2c84bbe572e45fcd4fea682a91b2828e3c7ff5d053603551604b144a'
+        );
+    } finally {
+        if (cryptoDescriptor) {
+            Object.defineProperty(globalThis, 'crypto', cryptoDescriptor);
+        } else {
+            Reflect.deleteProperty(globalThis, 'crypto');
+        }
+    }
+});
 
 
 

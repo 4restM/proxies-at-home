@@ -8,6 +8,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { db } from '@/db';
 import { loadShare, deserializeForImport, calculateStateHash, type ShareData, type ShareSettings, type SettingsInput } from '../helpers/shareHelper';
+import { sha256Hex } from '../helpers/hash';
 import { useSettingsStore } from '../store/settings';
 import { ImportOrchestrator } from '../helpers/ImportOrchestrator';
 import type { ImportIntent } from '../helpers/importParsers';
@@ -217,8 +218,7 @@ export function useShareUrl(): UseShareUrlResult {
                         st: data.st || {}
                     };
                     const msgBuffer = new TextEncoder().encode(JSON.stringify(remoteStateObj));
-                    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-                    const remoteHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+                    const remoteHash = await sha256Hex(msgBuffer);
 
                     // Calculate Local Hash
                     const localCards = await db.cards.where('projectId').equals(existingProject.id).toArray();
@@ -308,8 +308,7 @@ export function useShareUrl(): UseShareUrlResult {
                     st: data.st || {}
                 };
                 const msgBuffer = new TextEncoder().encode(JSON.stringify(remoteStateObj));
-                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-                const remoteHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+                const remoteHash = await sha256Hex(msgBuffer);
 
                 await db.projects.update(newProjectId, {
                     shareId,
