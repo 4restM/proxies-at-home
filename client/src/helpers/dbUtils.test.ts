@@ -70,6 +70,19 @@ describe('dbUtils', () => {
             expect(hash).toMatch(/^[a-f0-9]+$/);
         });
 
+        it('hashBlob should work when crypto.subtle is unavailable', async () => {
+            Object.defineProperty(globalThis, 'crypto', {
+                value: {},
+                writable: true,
+            });
+            const blob = new Blob(['abc']);
+            const { hashBlob } = await import('./dbUtils');
+
+            await expect(hashBlob(blob)).resolves.toBe(
+                'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+            );
+        });
+
         it('addUploadLibraryImage should add image and handle ref counting', async () => {
             const blob = new Blob(['image data'], { type: 'image/png' });
             const { addUploadLibraryImage } = await import('./dbUtils');
@@ -504,4 +517,3 @@ describe('dbUtils', () => {
         });
     });
 });
-
