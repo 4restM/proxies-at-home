@@ -19,6 +19,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@floating-ui/react": "^0.27.16",
     "@microsoft/fetch-event-source": "^2.0.1",
+    "@noble/hashes": "^2.3.0",
     "@pixi/react": "^8.0.5",
     "@react-spring/web": "^10.0.3",
     "@tailwindcss/vite": "^4.1.18",
