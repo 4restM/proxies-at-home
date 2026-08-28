@@ -6,7 +6,7 @@
   "scripts": {
     "test": "vitest run --silent",
     "test:ui": "vitest --ui --coverage.enabled=true",
-    "dev": "NODE_ENV=development nodemon --exec tsx src/index.ts",
+    "dev": "cross-env NODE_ENV=development nodemon --exec tsx src/index.ts",
     "build": "rimraf dist && tsc -p tsconfig.build.json && cpx \"cardbacks/**/*\" dist/server/cardbacks",
     "start": "node dist/server/src/index.js",
     "lint": "eslint ."
@@ -41,6 +41,7 @@
     "@typescript-eslint/parser": "^8.51.0",
     "@vitest/coverage-v8": "^4.0.16",
     "cpx2": "^8.0.0",
+    "cross-env": "^10.1.0",
     "eslint": "^9.39.2",
     "nodemon": "^3.1.11",
     "rimraf": "^6.1.2",
