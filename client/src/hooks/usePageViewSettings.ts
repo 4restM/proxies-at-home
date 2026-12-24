@@ -1,3 +1,4 @@
+import { getOrientationOffsets } from "../helpers/positionOffsets";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useSettingsStore } from "../store/settings";
@@ -24,8 +25,8 @@ export function usePageViewSettings() {
             filterColors: state.filterColors,
             filterTypes: state.filterTypes,
             filterCategories: state.filterCategories,
-            cardPositionX: state.cardPositionX,
-            cardPositionY: state.cardPositionY,
+            cardPositionX: getOrientationOffsets(state).cardPositionX,
+            cardPositionY: getOrientationOffsets(state).cardPositionY,
             withBleedTargetMode: state.withBleedTargetMode,
             withBleedTargetAmount: state.withBleedTargetAmount,
             noBleedTargetMode: state.noBleedTargetMode,

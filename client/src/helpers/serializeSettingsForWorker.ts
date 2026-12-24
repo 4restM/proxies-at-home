@@ -3,6 +3,7 @@
  * This ensures both display and PDF paths use identical settings.
  */
 
+import { getOrientationOffsets } from "./positionOffsets";
 import type { SourceTypeSettings } from './layout';
 import { useSettingsStore } from '../store/settings';
 import { CONSTANTS } from '@/constants/commonConstants';
@@ -122,6 +123,7 @@ function serializeBleedSettingsForWorker(): WorkerBleedSettings {
 export function serializePdfSettingsForWorker(): WorkerPdfSettings {
     const state = useSettingsStore.getState();
     const bleedSettings = serializeBleedSettingsForWorker();
+    const offsets = getOrientationOffsets(state);
 
     return {
         ...bleedSettings,
@@ -133,12 +135,9 @@ export function serializePdfSettingsForWorker(): WorkerPdfSettings {
         rows: state.rows,
         // Positioning
         cardSpacingMm: state.cardSpacingMm,
-        cardPositionX: state.cardPositionX,
-        cardPositionY: state.cardPositionY,
+        ...offsets,
         // Back-specific positioning
         useCustomBackOffset: state.useCustomBackOffset,
-        cardBackPositionX: state.cardBackPositionX,
-        cardBackPositionY: state.cardBackPositionY,
         perCardBackOffsets: state.perCardBackOffsets,
         // Guides
         guideColor: state.guideColor,
@@ -149,5 +148,17 @@ export function serializePdfSettingsForWorker(): WorkerPdfSettings {
         cutGuideLengthMm: state.cutGuideLengthMm,
         registrationMarks: state.registrationMarks,
         registrationMarksPortrait: state.registrationMarksPortrait,
+    };
+}
+
+/** Select the already-resolved calibration from the export's settings snapshot.
+ * Both Duplex and Backs Only must use this same path. Never mutate the fronts.
+ */
+export function settingsForBackPdf(settings: WorkerPdfSettings): WorkerPdfSettings {
+    return {
+        ...settings,
+        rightAlignRows: true,
+        cardPositionX: settings.useCustomBackOffset ? settings.cardBackPositionX : settings.cardPositionX,
+        cardPositionY: settings.useCustomBackOffset ? settings.cardBackPositionY : settings.cardPositionY,
     };
 }

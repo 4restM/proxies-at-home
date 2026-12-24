@@ -25,14 +25,14 @@ test.describe('Card Spacing and Position Offset', () => {
 
     test('should find and modify horizontal offset input', async ({ page }) => {
         // Find the Horizontal Offset label (inside Card Position Adjustment section)
-        const offsetLabel = page.getByText('Horizontal Offset');
-        await expect(offsetLabel).toBeVisible({ timeout: 5000 });
+        await expect(page.getByLabel('Portrait Horizontal Offset')).toBeVisible();
+        await expect(page.getByLabel('Landscape Horizontal Offset')).toBeVisible();
     });
 
     test('should find and modify vertical offset input', async ({ page }) => {
         // Find the Vertical Offset label
-        const offsetLabel = page.getByText('Vertical Offset');
-        await expect(offsetLabel).toBeVisible({ timeout: 5000 });
+        await expect(page.getByLabel('Portrait Vertical Offset')).toBeVisible();
+        await expect(page.getByLabel('Landscape Vertical Offset')).toBeVisible();
     });
 
     test('should toggle separate back offset', async ({ page }) => {
@@ -42,10 +42,12 @@ test.describe('Card Spacing and Position Offset', () => {
         await checkbox.click();
 
         // Verify back offset fields appear
-        const backHorizontalLabel = page.getByText('Back Horizontal');
-        const backVerticalLabel = page.getByText('Back Vertical');
+        const backHorizontalLabel = page.getByLabel('Portrait Back Horizontal');
+        const backVerticalLabel = page.getByLabel('Portrait Back Vertical');
         await expect(backHorizontalLabel).toBeVisible({ timeout: 5000 });
         await expect(backVerticalLabel).toBeVisible({ timeout: 5000 });
+        await expect(page.getByLabel('Landscape Back Horizontal')).toBeVisible();
+        await expect(page.getByLabel('Landscape Back Vertical')).toBeVisible();
 
         // Toggle off
         await checkbox.click();

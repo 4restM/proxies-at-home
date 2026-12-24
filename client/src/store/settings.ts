@@ -5,6 +5,7 @@ import { useUndoRedoStore } from "./undoRedo";
 import { CONSTANTS } from "@/constants/commonConstants";
 import { DarkenMode } from '../../../shared/types';
 import { ImageSource } from '@/types';
+import { getPageOrientation, migrateLandscapeOffsets } from "../helpers/positionOffsets";
 
 export type LayoutPreset = "A4" | "A3" | "Letter" | "Tabloid" | "Legal" | "ArchA" | "ArchB" | "SuperB" | "A2" | "A1" | "Custom";
 export type PageOrientation = "portrait" | "landscape";
@@ -79,6 +80,10 @@ export type Store = {
   setCardPositionX: (mm: number) => void;
   cardPositionY: number;
   setCardPositionY: (mm: number) => void;
+  landscapeCardPositionX: number;
+  setLandscapeCardPositionX: (mm: number) => void;
+  landscapeCardPositionY: number;
+  setLandscapeCardPositionY: (mm: number) => void;
   // Back card offset settings
   useCustomBackOffset: boolean;
   setUseCustomBackOffset: (value: boolean) => void;
@@ -86,6 +91,10 @@ export type Store = {
   setCardBackPositionX: (mm: number) => void;
   cardBackPositionY: number;
   setCardBackPositionY: (mm: number) => void;
+  landscapeCardBackPositionX: number;
+  setLandscapeCardBackPositionX: (mm: number) => void;
+  landscapeCardBackPositionY: number;
+  setLandscapeCardBackPositionY: (mm: number) => void;
   // Per-card back offset settings (indexed by grid position)
   perCardBackOffsets: Record<number, { x: number; y: number; rotation: number }>;
   setPerCardBackOffset: (index: number, offset: { x: number; y: number; rotation: number }) => void;
@@ -191,9 +200,13 @@ const defaultPageSettings = {
   cardSpacingMm: 0,
   cardPositionX: 0,
   cardPositionY: 0,
+  landscapeCardPositionX: 0,
+  landscapeCardPositionY: 0,
   useCustomBackOffset: false,
   cardBackPositionX: 0,
   cardBackPositionY: 0,
+  landscapeCardBackPositionX: 0,
+  landscapeCardBackPositionY: 0,
   perCardBackOffsets: {} as Record<number, { x: number; y: number; rotation: number }>,
   zoom: 1,
   dpi: 900,
@@ -244,7 +257,13 @@ const layoutPresetsSizes: Record<
 
 export const useSettingsStore = create<Store>()((set) => ({
   // Bulk update for project loading
-  setAllSettings: (settings) => set((state) => ({ ...state, ...settings })),
+  setAllSettings: (settings) => set((state) => {
+    const next = { ...state, ...migrateLandscapeOffsets(settings) };
+    if (settings.pageWidth !== undefined || settings.pageHeight !== undefined) {
+      next.pageOrientation = getPageOrientation(next.pageWidth, next.pageHeight);
+    }
+    return next;
+  }),
 
   ...defaultPageSettings,
 
@@ -254,6 +273,7 @@ export const useSettingsStore = create<Store>()((set) => ({
       if (value === "Custom") {
         return {
           pageSizePreset: value,
+          pageOrientation: getPageOrientation(state.customPageWidth, state.customPageHeight),
           pageWidth: state.customPageWidth,
           pageHeight: state.customPageHeight,
           pageSizeUnit: state.customPageUnit,
@@ -274,6 +294,7 @@ export const useSettingsStore = create<Store>()((set) => ({
   setPageWidth: (value) =>
     set((state) => ({
       pageWidth: value,
+      pageOrientation: getPageOrientation(value, state.pageHeight),
       customPageWidth: value,
       customPageHeight: state.pageHeight, // Sync current height to custom
       pageSizePreset: "Custom",
@@ -283,6 +304,7 @@ export const useSettingsStore = create<Store>()((set) => ({
   setPageHeight: (value) =>
     set((state) => ({
       pageHeight: value,
+      pageOrientation: getPageOrientation(state.pageWidth, value),
       customPageHeight: value,
       customPageWidth: state.pageWidth, // Sync current width to custom
       pageSizePreset: "Custom",
@@ -313,8 +335,7 @@ export const useSettingsStore = create<Store>()((set) => ({
     set((state) => {
       const isCustom = state.pageSizePreset === "Custom";
       return {
-        pageOrientation:
-          state.pageOrientation === "portrait" ? "landscape" : "portrait",
+        pageOrientation: getPageOrientation(state.pageHeight, state.pageWidth),
         pageWidth: state.pageHeight,
         pageHeight: state.pageWidth,
         // If in Custom mode, also swap the custom dimensions so they persist correctly
@@ -428,6 +449,14 @@ export const useSettingsStore = create<Store>()((set) => ({
     recordSettingChange("cardPositionY", state.cardPositionY);
     return { cardPositionY: mm };
   }),
+  setLandscapeCardPositionX: (mm) => set((state) => {
+    recordSettingChange("landscapeCardPositionX", state.landscapeCardPositionX);
+    return { landscapeCardPositionX: mm };
+  }),
+  setLandscapeCardPositionY: (mm) => set((state) => {
+    recordSettingChange("landscapeCardPositionY", state.landscapeCardPositionY);
+    return { landscapeCardPositionY: mm };
+  }),
   setUseCustomBackOffset: (value) => set((state) => {
     recordSettingChange("useCustomBackOffset", state.useCustomBackOffset);
     return { useCustomBackOffset: value };
@@ -439,6 +468,14 @@ export const useSettingsStore = create<Store>()((set) => ({
   setCardBackPositionY: (mm) => set((state) => {
     recordSettingChange("cardBackPositionY", state.cardBackPositionY);
     return { cardBackPositionY: mm };
+  }),
+  setLandscapeCardBackPositionX: (mm) => set((state) => {
+    recordSettingChange("landscapeCardBackPositionX", state.landscapeCardBackPositionX);
+    return { landscapeCardBackPositionX: mm };
+  }),
+  setLandscapeCardBackPositionY: (mm) => set((state) => {
+    recordSettingChange("landscapeCardBackPositionY", state.landscapeCardBackPositionY);
+    return { landscapeCardBackPositionY: mm };
   }),
   setPerCardBackOffset: (index, offset) => set((state) => {
     recordSettingChange("perCardBackOffsets", state.perCardBackOffsets);
@@ -583,9 +620,13 @@ export const useSettingsStore = create<Store>()((set) => ({
       cardSpacingMm: currentState.cardSpacingMm,
       cardPositionX: currentState.cardPositionX,
       cardPositionY: currentState.cardPositionY,
+      landscapeCardPositionX: currentState.landscapeCardPositionX,
+      landscapeCardPositionY: currentState.landscapeCardPositionY,
       useCustomBackOffset: currentState.useCustomBackOffset,
       cardBackPositionX: currentState.cardBackPositionX,
       cardBackPositionY: currentState.cardBackPositionY,
+      landscapeCardBackPositionX: currentState.landscapeCardBackPositionX,
+      landscapeCardBackPositionY: currentState.landscapeCardBackPositionY,
       perCardBackOffsets: currentState.perCardBackOffsets,
       dpi: currentState.dpi,
       cutLineStyle: currentState.cutLineStyle,
@@ -643,6 +684,8 @@ export function migrateLegacySettings(persistedState: LegacySettingsState, versi
   if (!persistedState || typeof persistedState !== "object") {
     return defaultPageSettings;
   }
+
+  persistedState = migrateLandscapeOffsets(persistedState);
 
   if (version < 2) {
     const { pageWidth: _pageWidth, pageHeight: _pageHeight, pageSizeUnit: _pageSizeUnit, ...rest } =

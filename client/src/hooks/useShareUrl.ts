@@ -1,3 +1,4 @@
+import { getPageOrientation } from "../helpers/positionOffsets";
 /**
  * useShareUrl Hook
  * 
@@ -46,6 +47,18 @@ function applyShareSettings(settings: ShareSettings): void {
 
     // Layout
     if (settings.pr) store.setPageSizePreset(settings.pr as Parameters<typeof store.setPageSizePreset>[0]);
+    if (settings.pr === "Custom" && settings.pw !== undefined && settings.ph !== undefined && settings.pu) {
+        store.setAllSettings({
+            pageWidth: settings.pw, pageHeight: settings.ph, pageSizeUnit: settings.pu,
+            customPageWidth: settings.pw, customPageHeight: settings.ph, customPageUnit: settings.pu,
+            pageOrientation: getPageOrientation(settings.pw, settings.ph),
+        });
+    } else if (settings.po) {
+        const current = useSettingsStore.getState();
+        if (getPageOrientation(current.pageWidth, current.pageHeight) !== settings.po) {
+            store.swapPageOrientation();
+        }
+    }
     if (settings.c !== undefined) store.setColumns(settings.c);
     if (settings.r !== undefined) store.setRows(settings.r);
     if (settings.dpi !== undefined) store.setDpi(settings.dpi);
@@ -84,6 +97,15 @@ function applyShareSettings(settings: ShareSettings): void {
     if (settings.ucbo !== undefined) store.setUseCustomBackOffset(settings.ucbo);
     if (settings.bpX !== undefined) store.setCardBackPositionX(settings.bpX);
     if (settings.bpY !== undefined) store.setCardBackPositionY(settings.bpY);
+    // Old shares used the same calibration for both orientations.
+    const lpX = settings.lpX ?? settings.pX;
+    const lpY = settings.lpY ?? settings.pY;
+    const lbpX = settings.lbpX ?? settings.bpX;
+    const lbpY = settings.lbpY ?? settings.bpY;
+    if (lpX !== undefined) store.setLandscapeCardPositionX(lpX);
+    if (lpY !== undefined) store.setLandscapeCardPositionY(lpY);
+    if (lbpX !== undefined) store.setLandscapeCardBackPositionX(lbpX);
+    if (lbpY !== undefined) store.setLandscapeCardBackPositionY(lbpY);
 
     // User Preferences
     if (settings.pas) store.setPreferredArtSource(settings.pas as Parameters<typeof store.setPreferredArtSource>[0]);

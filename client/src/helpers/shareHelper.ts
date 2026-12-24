@@ -1,3 +1,4 @@
+import { getPageOrientation } from "./positionOffsets";
 /**
  * Share Helper - Serialization and API functions for deck sharing
  * 
@@ -32,6 +33,10 @@ export interface ShareData {
 export interface ShareSettings {
     // Layout
     pr?: string;   // pageSizePreset
+    po?: "portrait" | "landscape"; // Actual page orientation
+    pw?: number;   // Custom page width
+    ph?: number;   // Custom page height
+    pu?: "mm" | "in"; // Custom page unit
     c?: number;    // columns
     r?: number;    // rows
     dpi?: number;  // dpi
@@ -68,9 +73,13 @@ export interface ShareSettings {
     spc?: number;  // cardSpacingMm
     pX?: number;   // cardPositionX
     pY?: number;   // cardPositionY
+    lpX?: number;  // landscapeCardPositionX
+    lpY?: number;  // landscapeCardPositionY
     ucbo?: boolean; // useCustomBackOffset
     bpX?: number;  // cardBackPositionX
     bpY?: number;  // cardBackPositionY
+    lbpX?: number; // landscapeCardBackPositionX
+    lbpY?: number; // landscapeCardBackPositionY
 
     // User Preferences
     pas?: string;  // preferredArtSource
@@ -97,6 +106,9 @@ export interface ShareSettings {
 /** Full settings input type for serialization */
 export interface SettingsInput {
     pageSizePreset?: string;
+    pageWidth?: number;
+    pageHeight?: number;
+    pageSizeUnit?: "mm" | "in";
     columns?: number;
     rows?: number;
     dpi?: number;
@@ -125,9 +137,13 @@ export interface SettingsInput {
     cardSpacingMm?: number;
     cardPositionX?: number;
     cardPositionY?: number;
+    landscapeCardPositionX?: number;
+    landscapeCardPositionY?: number;
     useCustomBackOffset?: boolean;
     cardBackPositionX?: number;
     cardBackPositionY?: number;
+    landscapeCardBackPositionX?: number;
+    landscapeCardBackPositionY?: number;
     preferredArtSource?: string;
     globalLanguage?: string;
     autoImportTokens?: boolean;
@@ -359,6 +375,14 @@ export function serializeSettings(settings: SettingsInput): ShareSettings {
 
     // Layout
     if (settings.pageSizePreset) result.pr = settings.pageSizePreset;
+    if (settings.pageWidth !== undefined && settings.pageHeight !== undefined) {
+        result.po = getPageOrientation(settings.pageWidth, settings.pageHeight);
+        if (settings.pageSizePreset === "Custom") {
+            result.pw = settings.pageWidth;
+            result.ph = settings.pageHeight;
+            result.pu = settings.pageSizeUnit;
+        }
+    }
     if (settings.columns !== undefined) result.c = settings.columns;
     if (settings.rows !== undefined) result.r = settings.rows;
     if (settings.dpi !== undefined) result.dpi = settings.dpi;
@@ -392,9 +416,13 @@ export function serializeSettings(settings: SettingsInput): ShareSettings {
     if (settings.cardSpacingMm !== undefined) result.spc = settings.cardSpacingMm;
     if (settings.cardPositionX !== undefined) result.pX = settings.cardPositionX;
     if (settings.cardPositionY !== undefined) result.pY = settings.cardPositionY;
+    if (settings.landscapeCardPositionX !== undefined) result.lpX = settings.landscapeCardPositionX;
+    if (settings.landscapeCardPositionY !== undefined) result.lpY = settings.landscapeCardPositionY;
     if (settings.useCustomBackOffset !== undefined) result.ucbo = settings.useCustomBackOffset;
     if (settings.cardBackPositionX !== undefined) result.bpX = settings.cardBackPositionX;
     if (settings.cardBackPositionY !== undefined) result.bpY = settings.cardBackPositionY;
+    if (settings.landscapeCardBackPositionX !== undefined) result.lbpX = settings.landscapeCardBackPositionX;
+    if (settings.landscapeCardBackPositionY !== undefined) result.lbpY = settings.landscapeCardBackPositionY;
 
     // User Preferences
     if (settings.preferredArtSource) result.pas = settings.preferredArtSource;

@@ -59,12 +59,13 @@ The web app is hosted at **https://proxxied.com**
 
 ### Aligning card backs with Offset Check
 
-1. Choose **Offset Check** as the back for a few test cards. Start with both offsets at zero, use matching bleed widths on both sides, and enable front corner guides.
-2. Print one sheet at **100%** with your usual paper and feed method. For a portrait duplex print, flip on the long edge.
+1. Choose **Offset Check** as the back for a few test cards. In **Card → Basic Positioning**, choose the page orientation using Layout, then zero the active orientation's front and back offsets. Use matching bleed widths on both sides, and enable front corner guides.
+2. Print one sheet at **100%** with your usual paper and feed method. For the horizontally mirrored duplex layout, flip on the vertical edge of the sheet (portrait: long edge; landscape: short edge).
 3. Cut along the **front** guides. Turn the cards over and read where each black wedge starts. The small ticks represent 0.1 mm. Use the signed reading that starts past zero on each axis. For example, a right wedge at −1 and a top wedge at +0.5 mean move the backs 1 mm left and 0.5 mm down.
-4. Export **Fronts Only** at zero. Enter X under **Horizontal Offset** and Y under **Vertical Offset**, then export **Backs Only**. The combined Duplex Printing export applies the same offsets to both faces.
+4. Enable **Separate Back Offset**. Enter the correction in **Back Horizontal** and **Back Vertical** for the active Portrait or Landscape profile. The **Duplex Printing** and **Backs Only** exports use those back offsets without altering the corresponding front offsets. The Card Back Alignment Tool’s test PDF uses the same calibration. With separate back offsets disabled, backs use the front calibration.
+5. Repeat with the other orientation if you print both ways. Portrait and landscape values are saved independently and automatically selected using the actual paper dimensions, including custom paper sizes. Existing saved shared offsets migrate to both profiles.
 
-Check several cards before printing a deck. If the readings drift across the sheet, check the paper guides and print scaling. Reset the offsets before exporting fronts again.
+Check several cards before printing a deck. If the readings drift across the sheet, check the paper guides and print scaling.
 
 ---
 

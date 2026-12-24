@@ -19,6 +19,9 @@ export interface CuttingTemplateSettings {
     spacingMm: number;
     positionOffsetXMm: number;
     positionOffsetYMm: number;
+    // Optional absolute back calibration for the alignment test PDF. SVG remains front-based.
+    backPositionOffsetXMm?: number;
+    backPositionOffsetYMm?: number;
     portrait: boolean;
     perCardOffsets?: Record<number, { x: number; y: number; rotation: number }>;
     includeCutGuides?: boolean;
@@ -635,6 +638,11 @@ export async function generateCuttingTemplatePDFBlob(settings: CuttingTemplateSe
 
     // Calculate card positions
     const positions = calculateCardPositions(settings);
+    const backPositions = calculateCardPositions({
+        ...settings,
+        positionOffsetXMm: settings.backPositionOffsetXMm ?? settings.positionOffsetXMm,
+        positionOffsetYMm: settings.backPositionOffsetYMm ?? settings.positionOffsetYMm,
+    });
 
     // Use page dimensions directly (no rotation for test PDF)
     const pdfWidth = pageWidthMm;
@@ -674,11 +682,11 @@ export async function generateCuttingTemplatePDFBlob(settings: CuttingTemplateSe
     // Create BACK page (with labels and offsets applied)
     const backPage = pdfDoc.addPage([pdfWidth * MM_TO_PT, pdfHeight * MM_TO_PT]);
     if (includeCutGuides) {
-        drawPageCutGuides(backPage, positions, pageWidthMm, pageHeightMm);
+        drawPageCutGuides(backPage, backPositions, pageWidthMm, pageHeightMm);
     }
     drawCardPlaceholders(
         backPage,
-        positions,
+        backPositions,
         columns,
         pageWidthMm,
         pageHeightMm,

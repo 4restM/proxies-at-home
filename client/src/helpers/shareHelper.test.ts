@@ -166,6 +166,20 @@ describe('shareHelper', () => {
     });
 
     describe('serializeSettings', () => {
+        it('serializes both calibration profiles including zero and the actual custom orientation', () => {
+            const result = serializeSettings({
+                pageSizePreset: 'Custom', pageWidth: 300, pageHeight: 200, pageSizeUnit: 'mm',
+                cardPositionX: 1, cardPositionY: -2,
+                landscapeCardPositionX: 0, landscapeCardPositionY: 4,
+                useCustomBackOffset: true, cardBackPositionX: -5, cardBackPositionY: 6,
+                landscapeCardBackPositionX: 7, landscapeCardBackPositionY: 0,
+            });
+            expect(result).toMatchObject({
+                pr: 'Custom', po: 'landscape', pw: 300, ph: 200, pu: 'mm',
+                pX: 1, pY: -2, lpX: 0, lpY: 4, ucbo: true, bpX: -5, bpY: 6, lbpX: 7, lbpY: 0,
+            });
+        });
+
         it('should use short keys for settings', () => {
             const settings = {
                 pageSizePreset: 'Letter',

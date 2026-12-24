@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { PerCardOffsetModal } from "./PerCardOffsetModal";
 import { useSettingsStore } from "@/store/settings";
+import { settingsToCuttingTemplate, downloadCuttingTemplatePDF } from "@/helpers/exportCuttingTemplate";
 
 // Mock dependencies
 vi.mock("@/helpers/exportCuttingTemplate", () => ({
@@ -27,7 +28,34 @@ describe("PerCardOffsetModal", () => {
             perCardBackOffsets: {},
             pageWidth: 210,
             pageHeight: 297,
+            useCustomBackOffset: false,
         });
+    });
+
+    it.each([
+        [210, 297, 1, -2, 3, -4],
+        [297, 210, -5, 6, -7, 8],
+    ])("passes the %sx%s orientation's front and back calibration to the test template", (pageWidth, pageHeight, frontX, frontY, backX, backY) => {
+        useSettingsStore.setState({
+            pageWidth, pageHeight, pageSizeUnit: "mm", columns: 2, rows: 2,
+            cardPositionX: 1, cardPositionY: -2,
+            landscapeCardPositionX: -5, landscapeCardPositionY: 6,
+            cardBackPositionX: 3, cardBackPositionY: -4,
+            landscapeCardBackPositionX: -7, landscapeCardBackPositionY: 8,
+            useCustomBackOffset: true,
+        });
+        vi.mocked(settingsToCuttingTemplate).mockReturnValue({
+            pageWidthMm: pageWidth, pageHeightMm: pageHeight, columns: 2, rows: 2,
+            bleedMm: 0, spacingMm: 0, positionOffsetXMm: frontX, positionOffsetYMm: frontY,
+            portrait: pageHeight >= pageWidth,
+        });
+        render(<PerCardOffsetModal isOpen={true} onClose={mockOnClose} />);
+        fireEvent.click(screen.getByText("Export Test Template (PDF)"));
+        expect(vi.mocked(settingsToCuttingTemplate).mock.calls[0].slice(9, 12)).toEqual([frontX, frontY, pageHeight >= pageWidth]);
+        expect(downloadCuttingTemplatePDF).toHaveBeenCalledWith(expect.objectContaining({
+            positionOffsetXMm: frontX, positionOffsetYMm: frontY,
+            backPositionOffsetXMm: backX, backPositionOffsetYMm: backY,
+        }));
     });
 
     it("should render the modal when open", () => {

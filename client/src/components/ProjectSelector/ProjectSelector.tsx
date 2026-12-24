@@ -109,6 +109,9 @@ export function ProjectSelector() {
     // All share-relevant settings from store
     const settings = useSettingsStore(useShallow((state) => ({
         pageSizePreset: state.pageSizePreset,
+        pageWidth: state.pageWidth,
+        pageHeight: state.pageHeight,
+        pageSizeUnit: state.pageSizeUnit,
         columns: state.columns,
         rows: state.rows,
         dpi: state.dpi,
@@ -134,9 +137,13 @@ export function ProjectSelector() {
         cardSpacingMm: state.cardSpacingMm,
         cardPositionX: state.cardPositionX,
         cardPositionY: state.cardPositionY,
+        landscapeCardPositionX: state.landscapeCardPositionX,
+        landscapeCardPositionY: state.landscapeCardPositionY,
         useCustomBackOffset: state.useCustomBackOffset,
         cardBackPositionX: state.cardBackPositionX,
         cardBackPositionY: state.cardBackPositionY,
+        landscapeCardBackPositionX: state.landscapeCardBackPositionX,
+        landscapeCardBackPositionY: state.landscapeCardBackPositionY,
         preferredArtSource: state.preferredArtSource,
         globalLanguage: state.globalLanguage,
         autoImportTokens: state.autoImportTokens,
