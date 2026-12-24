@@ -33,7 +33,7 @@ export interface CardbackOption {
 }
 
 /**
- * Built-in cardbacks served from the API
+ * Built-in cardbacks served from the API, in picker order
  * Images are hosted on the server to reduce client bundle size
  */
 export const BUILTIN_CARDBACKS: CardbackOption[] = [
@@ -59,6 +59,38 @@ export const BUILTIN_CARDBACKS: CardbackOption[] = [
         imageUrl: '',  // No image - renders as plain white without cut guides
         source: 'Proxxied',
         hasBuiltInBleed: true,  // No guides needed
+        origin: 'builtin',
+    },
+    {
+        id: 'cardback_builtin_tree',
+        name: 'Tree',
+        imageUrl: `${API_BASE}/api/cards/images/cardback/tree`,
+        source: 'Proxxied',
+        hasBuiltInBleed: true,  // Has 1/8" bleed built in
+        origin: 'builtin',
+    },
+    {
+        id: 'cardback_builtin_little_tree',
+        name: 'Little Tree',
+        imageUrl: `${API_BASE}/api/cards/images/cardback/little-tree`,
+        source: 'Proxxied',
+        hasBuiltInBleed: true,
+        origin: 'builtin',
+    },
+    {
+        id: 'cardback_builtin_little_tree_proxies',
+        name: 'Little Tree Proxies',
+        imageUrl: `${API_BASE}/api/cards/images/cardback/little-tree-proxies`,
+        source: 'Proxxied',
+        hasBuiltInBleed: true,
+        origin: 'builtin',
+    },
+    {
+        id: 'cardback_builtin_offset_check',
+        name: 'Offset Check',
+        imageUrl: `${API_BASE}/api/cards/images/cardback/offset-check`,
+        source: 'Proxxied',
+        hasBuiltInBleed: false,  // The four scales start at the trim edges.
         origin: 'builtin',
     },
 ];
@@ -486,7 +518,7 @@ export async function getAllCardbacks(): Promise<CardbackOption[]> {
     }));
 
     // Sort: builtins first in defined order, then user-uploaded alphabetically
-    const priorityOrder = ['cardback_builtin_mtg', 'cardback_builtin_proxxied', 'cardback_builtin_blank'];
+    const priorityOrder = BUILTIN_CARDBACKS.map(cardback => cardback.id);
     return cardbackOptions.sort((a, b) => {
         const aIndex = priorityOrder.indexOf(a.id);
         const bIndex = priorityOrder.indexOf(b.id);
