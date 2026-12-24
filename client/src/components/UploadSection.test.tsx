@@ -15,6 +15,8 @@ vi.mock('@/assets/fullLogo.png', () => ({
     default: '/mock-full-logo.png',
 }));
 
+vi.mock("./Upload/TestCardButton", () => ({ TestCardButton: () => <button>Add Test Card</button> }));
+
 vi.mock('./PullToRefresh', () => ({
     PullToRefresh: ({ children, className }: { children: React.ReactNode; className?: string }) => (
         <div data-testid="pull-to-refresh" className={className}>{children}</div>

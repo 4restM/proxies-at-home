@@ -12,6 +12,12 @@ import { detectBleed } from "./cardDimensions";
  */
 export async function hashBlob(blob: Blob): Promise<string> {
   const buffer = await blob.arrayBuffer();
+  // HTTP on a LAN can lack Web Crypto. Keep the same content IDs in both contexts.
+  if (!globalThis.crypto?.subtle) {
+    const { sha256 } = await import("@noble/hashes/sha2.js");
+    const { bytesToHex } = await import("@noble/hashes/utils.js");
+    return bytesToHex(sha256(new Uint8Array(buffer)));
+  }
   const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
