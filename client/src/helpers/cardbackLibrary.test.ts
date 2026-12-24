@@ -87,6 +87,14 @@ describe('Cardback Library', () => {
             }
         });
 
+        it('provides distinct, bleed-ready images for all three tree backs', () => {
+            const names = ['Tree', 'Little Tree', 'Little Tree Proxies'];
+            const trees = BUILTIN_CARDBACKS.filter(cb => names.includes(cb.name));
+            expect(trees.map(cb => cb.name)).toEqual(names);
+            expect(new Set(trees.map(cb => cb.imageUrl)).size).toBe(names.length);
+            expect(trees.every(cb => cb.imageUrl && cb.hasBuiltInBleed)).toBe(true);
+        });
+
         it('should not include classic-dots', () => {
             const classicDots = BUILTIN_CARDBACKS.find(cb => cb.id.includes('classic'));
             expect(classicDots).toBeUndefined();

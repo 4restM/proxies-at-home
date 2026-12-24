@@ -633,6 +633,8 @@ const CARDBACK_MAP: Record<string, string> = {
   'mtg': 'mtg.png',
   'proxxied': 'proxxied.png',
   'tree': 'tree.png',
+  'little-tree': 'little-tree.png',
+  'little-tree-proxies': 'little-tree-proxies.png',
 };
 
 const cardbacksDir = resolveCardbacksDir();
