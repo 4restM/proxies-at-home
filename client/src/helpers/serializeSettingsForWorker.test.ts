@@ -20,6 +20,15 @@ const mockSettingsState = vi.hoisted(() => ({
     cardSpacingMm: 0,
     cardPositionX: 0,
     cardPositionY: 0,
+    landscapeCardPositionX: 0,
+    landscapeCardPositionY: 0,
+    cardBackPositionX: 0,
+    cardBackPositionY: 0,
+    landscapeCardBackPositionX: 0,
+    landscapeCardBackPositionY: 0,
+    useCustomBackOffset: false,
+    pageOrientation: "portrait",
+    perCardBackOffsets: {},
     guideColor: "#000000",
     guideWidth: 1,
     cutLineStyle: "edges" as const,
@@ -34,7 +43,7 @@ vi.mock("../store/settings", () => ({
     },
 }));
 
-import { serializePdfSettingsForWorker } from "./serializeSettingsForWorker";
+import { serializePdfSettingsForWorker, settingsForBackPdf } from "./serializeSettingsForWorker";
 
 describe("serializeSettingsForWorker", () => {
     beforeEach(() => {
@@ -42,6 +51,7 @@ describe("serializeSettingsForWorker", () => {
         // Reset to defaults
         mockSettingsState.bleedEdgeUnit = "mm";
         mockSettingsState.bleedEdgeWidth = 3;
+        Object.assign(mockSettingsState, { pageWidth: 210, pageHeight: 297, cardPositionX: 0, cardPositionY: 0, landscapeCardPositionX: 0, landscapeCardPositionY: 0, cardBackPositionX: 0, cardBackPositionY: 0, landscapeCardBackPositionX: 0, landscapeCardBackPositionY: 0, useCustomBackOffset: false });
     });
 
     describe("serializePdfSettingsForWorker", () => {
@@ -89,6 +99,32 @@ describe("serializeSettingsForWorker", () => {
             expect(result.cardSpacingMm).toBe(0);
             expect(result.cardPositionX).toBe(0);
             expect(result.cardPositionY).toBe(0);
+        });
+
+        it.each([
+            [210, 297, 1.2, -0.8, -2.3, 0.6],
+            [297, 210, -1.7, 2.4, 3.1, -0.5],
+            [210, 210, 1.2, -0.8, -2.3, 0.6],
+        ])("uses physical dimensions %sx%s for front and back PDF offsets", (w, h, frontX, frontY, backX, backY) => {
+            Object.assign(mockSettingsState, {
+                pageWidth: w, pageHeight: h,
+                pageOrientation: "portrait", // stale flag must not override dimensions
+                cardPositionX: 1.2, cardPositionY: -0.8,
+                landscapeCardPositionX: -1.7, landscapeCardPositionY: 2.4,
+                cardBackPositionX: -2.3, cardBackPositionY: 0.6,
+                landscapeCardBackPositionX: 3.1, landscapeCardBackPositionY: -0.5,
+                useCustomBackOffset: true,
+            });
+            const fronts = serializePdfSettingsForWorker();
+            expect([fronts.cardPositionX, fronts.cardPositionY]).toEqual([frontX, frontY]);
+            const backs = settingsForBackPdf(fronts);
+            expect([backs.cardPositionX, backs.cardPositionY]).toEqual([backX, backY]);
+            expect(backs.rightAlignRows).toBe(true);
+            expect([fronts.cardPositionX, fronts.cardPositionY]).toEqual([frontX, frontY]);
+
+            mockSettingsState.useCustomBackOffset = false;
+            const shared = settingsForBackPdf(serializePdfSettingsForWorker());
+            expect([shared.cardPositionX, shared.cardPositionY]).toEqual([frontX, frontY]);
         });
 
         it("should include guide settings", () => {

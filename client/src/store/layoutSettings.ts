@@ -33,6 +33,13 @@ export const LAYOUT_FIELDS = [
     'cardSpacingMm',
     'cardPositionX',
     'cardPositionY',
+    'landscapeCardPositionX',
+    'landscapeCardPositionY',
+    'useCustomBackOffset',
+    'cardBackPositionX',
+    'cardBackPositionY',
+    'landscapeCardBackPositionX',
+    'landscapeCardBackPositionY',
     'dpi',
 ] as const;
 

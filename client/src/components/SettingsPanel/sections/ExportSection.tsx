@@ -1,3 +1,4 @@
+import { getOrientationOffsets } from "@/helpers/positionOffsets";
 import { useSettingsStore } from "@/store/settings";
 import { Label, Select, Button } from "flowbite-react";
 import { ExportActions } from "../../LayoutSettings/ExportActions";
@@ -32,8 +33,8 @@ export function ExportSection({ cards }: Props) {
     const bleedEdgeWidth = useSettingsStore((state) => state.bleedEdgeWidth);
     const bleedEdgeUnit = useSettingsStore((state) => state.bleedEdgeUnit);
     const cardSpacingMm = useSettingsStore((state) => state.cardSpacingMm);
-    const cardPositionX = useSettingsStore((state) => state.cardPositionX);
-    const cardPositionY = useSettingsStore((state) => state.cardPositionY);
+    const cardPositionX = useSettingsStore((state) => getOrientationOffsets(state).cardPositionX);
+    const cardPositionY = useSettingsStore((state) => getOrientationOffsets(state).cardPositionY);
     const registrationMarksPortrait = useSettingsStore((state) => state.registrationMarksPortrait);
 
     const handleExportCuttingTemplate = useCallback(() => {

@@ -9,7 +9,7 @@ import { useSelectionStore } from "@/store/selection";
 import { useToastStore } from "@/store/toast";
 import { Button } from "flowbite-react";
 import { db } from "../../db";
-import { serializePdfSettingsForWorker } from "@/helpers/serializeSettingsForWorker";
+import { serializePdfSettingsForWorker, settingsForBackPdf } from "@/helpers/serializeSettingsForWorker";
 import { useFilteredAndSortedCards } from "@/hooks/useFilteredAndSortedCards";
 import { SplitButton } from "../common";
 import { extractMpcIdentifierFromImageId } from "@/helpers/mpcAutofillApi";
@@ -252,12 +252,9 @@ export function ExportActions({ cards }: Props) {
 
     try {
       // Get normalized settings at export time (consistent with display path)
-      const pdfSettings = serializePdfSettingsForWorker();
+      let pdfSettings = serializePdfSettingsForWorker();
       const startTime = performance.now();
 
-      const useCustomBackOffset = useSettingsStore.getState().useCustomBackOffset;
-      const cardBackPositionX = useSettingsStore.getState().cardBackPositionX;
-      const cardBackPositionY = useSettingsStore.getState().cardBackPositionY;
 
       // Determine cards to export based on mode
       let cardsToExport: CardOption[] = [];
@@ -342,11 +339,7 @@ export function ExportActions({ cards }: Props) {
           });
 
           // Export backs (right-aligned incomplete rows) - get buffer
-          const pdfSettingsForBacks = { ...pdfSettings, rightAlignRows: true };
-          if (useCustomBackOffset) {
-            pdfSettingsForBacks.cardPositionX = cardBackPositionX;
-            pdfSettingsForBacks.cardPositionY = cardBackPositionY;
-          }
+          const pdfSettingsForBacks = settingsForBackPdf(pdfSettings);
           const backsBuffer = await exportProxyPagesToPdf({
             cards: backCards,
             imagesById,
@@ -399,12 +392,7 @@ export function ExportActions({ cards }: Props) {
           cardsToExport = await buildBackCardsForExport();
           filenameSuffix = '_backs';
           // Pass rightAlignRows for backs export
-          pdfSettings.rightAlignRows = true;
-          pdfSettings.perCardBackOffsets = {};
-          if (useCustomBackOffset) {
-            pdfSettings.cardPositionX = cardBackPositionX;
-            pdfSettings.cardPositionY = cardBackPositionY;
-          }
+          pdfSettings = { ...settingsForBackPdf(pdfSettings), perCardBackOffsets: {} };
           break;
       }
 

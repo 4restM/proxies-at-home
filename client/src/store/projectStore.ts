@@ -31,6 +31,7 @@ type PersistableSettings = Omit<SettingsStore,
     | 'setDarkenMode' | 'setDarkenContrast' | 'setDarkenEdgeWidth' | 'setDarkenAmount' | 'setDarkenBrightness' | 'setDarkenAutoDetect'
     | 'setGuideColor' | 'setGuideWidth' | 'setZoom' | 'setCardSpacingMm'
     | 'setCardPositionX' | 'setCardPositionY' | 'setUseCustomBackOffset' | 'setCardBackPositionX' | 'setCardBackPositionY'
+    | 'setLandscapeCardPositionX' | 'setLandscapeCardPositionY' | 'setLandscapeCardBackPositionX' | 'setLandscapeCardBackPositionY'
     | 'setPerCardBackOffset' | 'bulkSetPerCardBackOffsets' | 'clearPerCardBackOffsets'
     | 'setDpi' | 'setCutLineStyle' | 'setPerCardGuideStyle' | 'setGuidePlacement' | 'setCutGuideLengthMm' | 'setGlobalLanguage'
     | 'setRegistrationMarks' | 'setRegistrationMarksPortrait'

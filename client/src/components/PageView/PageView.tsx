@@ -1,3 +1,4 @@
+import { getOrientationOffsets } from "@/helpers/positionOffsets";
 /**
  * PageView - Minimal PixiJS canvas renderer
  * 
@@ -70,11 +71,11 @@ export function PageView({ cards, allCards, images, mobile, active = true }: Pag
   const zoom = useSettingsStore((s) => s.zoom);
   const setZoom = useSettingsStore((s) => s.setZoom);
   const darkenMode = useSettingsStore((s) => s.darkenMode);
-  const cardPositionX = useSettingsStore((s) => s.cardPositionX);
-  const cardPositionY = useSettingsStore((s) => s.cardPositionY);
+  const cardPositionX = useSettingsStore((s) => getOrientationOffsets(s).cardPositionX);
+  const cardPositionY = useSettingsStore((s) => getOrientationOffsets(s).cardPositionY);
   const useCustomBackOffset = useSettingsStore((s) => s.useCustomBackOffset);
-  const cardBackPositionX = useSettingsStore((s) => s.cardBackPositionX);
-  const cardBackPositionY = useSettingsStore((s) => s.cardBackPositionY);
+  const cardBackPositionX = useSettingsStore((s) => getOrientationOffsets(s).cardBackPositionX);
+  const cardBackPositionY = useSettingsStore((s) => getOrientationOffsets(s).cardBackPositionY);
   const cardSpacingMm = useSettingsStore((s) => s.cardSpacingMm);
   const bleedEdge = useSettingsStore((s) => s.bleedEdge);
   const bleedEdgeWidth = useSettingsStore((s) => s.bleedEdgeWidth);

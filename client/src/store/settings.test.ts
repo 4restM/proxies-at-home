@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { useSettingsStore } from "./settings";
+import { useSettingsStore, migrateLegacySettings } from "./settings";
 import { CONSTANTS } from "@/constants/commonConstants";
 import { DarkenMode } from "../../../shared/types";
 
@@ -52,6 +52,49 @@ describe("useSettingsStore", () => {
         useSettingsStore.setState(initialState);
     });
 
+
+    describe("orientation-specific calibration", () => {
+        it("preserves both profiles when switching, including custom pages", () => {
+            const store = useSettingsStore.getState();
+            store.setCardPositionX(1);
+            store.setCardPositionY(-2);
+            store.setCardBackPositionX(3);
+            store.setCardBackPositionY(-4);
+            store.setLandscapeCardPositionX(-1);
+            store.setLandscapeCardPositionY(2);
+            store.setLandscapeCardBackPositionX(-3);
+            store.setLandscapeCardBackPositionY(4);
+            store.setUseCustomBackOffset(true);
+            store.swapPageOrientation();
+            expect(useSettingsStore.getState().pageOrientation).toBe("landscape");
+            store.setPageWidth(5);
+            expect(useSettingsStore.getState().pageOrientation).toBe("portrait");
+            store.swapPageOrientation();
+            expect(useSettingsStore.getState()).toMatchObject({
+                pageOrientation: "landscape", cardPositionX: 1, cardPositionY: -2,
+                cardBackPositionX: 3, cardBackPositionY: -4, landscapeCardPositionX: -1,
+                landscapeCardPositionY: 2, landscapeCardBackPositionX: -3,
+                landscapeCardBackPositionY: 4, useCustomBackOffset: true
+            });
+            store.resetSettings();
+            expect(useSettingsStore.getState()).toMatchObject({
+                cardPositionX: 0, cardPositionY: 0, cardBackPositionX: 0, cardBackPositionY: 0,
+                landscapeCardPositionX: 0, landscapeCardPositionY: 0,
+                landscapeCardBackPositionX: 0, landscapeCardBackPositionY: 0,
+                useCustomBackOffset: false
+            });
+        });
+
+        it("migrates an older project and older saved defaults, but preserves new profiles", () => {
+            const legacy = { cardPositionX: 1.5, cardPositionY: -2.5, cardBackPositionX: 3.5, cardBackPositionY: -4.5 };
+            const expected = { landscapeCardPositionX: 1.5, landscapeCardPositionY: -2.5, landscapeCardBackPositionX: 3.5, landscapeCardBackPositionY: -4.5 };
+            expect(migrateLegacySettings(legacy)).toMatchObject(expected);
+            useSettingsStore.getState().setAllSettings(legacy);
+            expect(useSettingsStore.getState()).toMatchObject(expected);
+            useSettingsStore.getState().setAllSettings({ ...legacy, landscapeCardPositionX: 0 });
+            expect(useSettingsStore.getState().landscapeCardPositionX).toBe(0);
+        });
+    });
     describe("setPageSizePreset", () => {
         it("should set A4 preset with correct dimensions", () => {
             const { setPageSizePreset } = useSettingsStore.getState();
@@ -172,7 +215,7 @@ describe("useSettingsStore", () => {
         });
 
         it("should swap back to portrait", () => {
-            useSettingsStore.setState({ pageOrientation: "landscape" });
+            useSettingsStore.setState({ pageOrientation: "landscape", pageWidth: 11, pageHeight: 8.5 });
             const { swapPageOrientation } = useSettingsStore.getState();
 
             swapPageOrientation();

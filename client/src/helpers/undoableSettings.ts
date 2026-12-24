@@ -20,9 +20,13 @@ export type UndoableSettingKey =
     | "cardSpacingMm"
     | "cardPositionX"
     | "cardPositionY"
+    | "landscapeCardPositionX"
+    | "landscapeCardPositionY"
     | "useCustomBackOffset"
     | "cardBackPositionX"
     | "cardBackPositionY"
+    | "landscapeCardBackPositionX"
+    | "landscapeCardBackPositionY"
     | "dpi"
     | "cutLineStyle"
     | "perCardGuideStyle"
@@ -68,11 +72,15 @@ const settingDescriptions: Record<UndoableSettingKey, string> = {
     guideColor: "guide color",
     guideWidth: "guide width",
     cardSpacingMm: "card spacing",
-    cardPositionX: "card position X",
-    cardPositionY: "card position Y",
+    cardPositionX: "portrait card position X",
+    cardPositionY: "portrait card position Y",
+    landscapeCardPositionX: "landscape card position X",
+    landscapeCardPositionY: "landscape card position Y",
     useCustomBackOffset: "separate back offset",
-    cardBackPositionX: "back card position X",
-    cardBackPositionY: "back card position Y",
+    cardBackPositionX: "portrait back card position X",
+    cardBackPositionY: "portrait back card position Y",
+    landscapeCardBackPositionX: "landscape back card position X",
+    landscapeCardBackPositionY: "landscape back card position Y",
     dpi: "DPI",
     cutLineStyle: "cut line style",
     perCardGuideStyle: "per-card guide style",

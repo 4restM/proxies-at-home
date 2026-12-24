@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 // Mock hoisted values
@@ -14,9 +14,13 @@ const mockState = vi.hoisted(() => ({
     cardSpacingMm: 0,
     cardPositionX: 0,
     cardPositionY: 0,
+    landscapeCardPositionX: 0,
+    landscapeCardPositionY: 0,
     useCustomBackOffset: false,
     cardBackPositionX: 0,
     cardBackPositionY: 0,
+    landscapeCardBackPositionX: 0,
+    landscapeCardBackPositionY: 0,
     dpi: 600,
     perCardBackOffsets: {},
 }));
@@ -25,9 +29,13 @@ const mockSetters = vi.hoisted(() => ({
     setCardSpacingMm: vi.fn(),
     setCardPositionX: vi.fn(),
     setCardPositionY: vi.fn(),
+    setLandscapeCardPositionX: vi.fn(),
+    setLandscapeCardPositionY: vi.fn(),
     setUseCustomBackOffset: vi.fn(),
     setCardBackPositionX: vi.fn(),
     setCardBackPositionY: vi.fn(),
+    setLandscapeCardBackPositionX: vi.fn(),
+    setLandscapeCardBackPositionY: vi.fn(),
     setDpi: vi.fn(),
 }));
 
@@ -54,8 +62,8 @@ vi.mock('flowbite-react', () => ({
 }));
 
 vi.mock('@/components/common', () => ({
-    NumberInput: React.forwardRef(({ defaultValue, onChange, onBlur, placeholder, min, step, className }: { defaultValue?: number; onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; onBlur?: () => void; placeholder?: string; min?: number; step?: number; className?: string }, ref: React.Ref<HTMLInputElement>) => (
-        <input ref={ref} data-testid={`number-input-${placeholder || defaultValue}`} type="number" defaultValue={defaultValue} onChange={onChange} onBlur={onBlur} placeholder={placeholder} min={min} step={step} className={className} />
+    NumberInput: React.forwardRef(({ defaultValue, onChange, onBlur, placeholder, min, step, className, id, "aria-label": ariaLabel }: { defaultValue?: number; onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; onBlur?: () => void; placeholder?: string; min?: number; step?: number; className?: string; id?: string; "aria-label"?: string }, ref: React.Ref<HTMLInputElement>) => (
+        <input ref={ref} id={id} aria-label={ariaLabel} data-testid={`number-input-${placeholder || defaultValue}`} type="number" defaultValue={defaultValue} onChange={onChange} onBlur={onBlur} placeholder={placeholder} min={min} step={step} className={className} />
     )),
     AutoTooltip: ({ content }: { content: React.ReactNode }) => <span data-testid="tooltip">{typeof content === 'string' ? content : 'tip'}</span>,
 }));
@@ -89,6 +97,9 @@ describe('CardSection', () => {
         vi.clearAllMocks();
         mockState.dpi = 600;
         mockState.cardSpacingMm = 0;
+        mockState.useCustomBackOffset = false;
+        mockState.pageWidth = 8.5;
+        mockState.pageHeight = 11;
     });
 
     describe('rendering', () => {
@@ -100,8 +111,10 @@ describe('CardSection', () => {
         it('should render Card Position Adjustment section', () => {
             render(<CardSection />);
             expect(screen.getByText('Card Position Adjustment (mm)')).toBeDefined();
-            expect(screen.getByText('Horizontal Offset')).toBeDefined();
-            expect(screen.getByText('Vertical Offset')).toBeDefined();
+            expect(screen.getByLabelText('Portrait Horizontal Offset')).toBeDefined();
+            expect(screen.getByLabelText('Landscape Horizontal Offset')).toBeDefined();
+            expect(screen.getByLabelText('Portrait Vertical Offset')).toBeDefined();
+            expect(screen.getByLabelText('Landscape Vertical Offset')).toBeDefined();
         });
 
         it('should render tooltips', () => {
@@ -122,13 +135,41 @@ describe('CardSection', () => {
     describe('card position', () => {
         it('should render horizontal offset input', () => {
             render(<CardSection />);
-            expect(screen.getByText('Horizontal Offset')).toBeDefined();
+            expect(screen.getByLabelText('Portrait Horizontal Offset')).toBeDefined();
+            expect(screen.getByLabelText('Landscape Horizontal Offset')).toBeDefined();
         });
 
         it('should render vertical offset input', () => {
             render(<CardSection />);
-            expect(screen.getByText('Vertical Offset')).toBeDefined();
+            expect(screen.getByLabelText('Portrait Vertical Offset')).toBeDefined();
+            expect(screen.getByLabelText('Landscape Vertical Offset')).toBeDefined();
         });
+    });
+
+    it('updates the correct front and back profiles without changing the other orientation', () => {
+        mockState.useCustomBackOffset = true;
+        render(<CardSection />);
+        fireEvent.change(screen.getByLabelText('Portrait Horizontal Offset'), { target: { value: '1.5' } });
+        fireEvent.change(screen.getByLabelText('Landscape Vertical Offset'), { target: { value: '-2.5' } });
+        fireEvent.change(screen.getByLabelText('Portrait Back Horizontal'), { target: { value: '-0.8' } });
+        fireEvent.change(screen.getByLabelText('Landscape Back Vertical'), { target: { value: '3.2' } });
+        expect(mockSetters.setCardPositionX).toHaveBeenCalledWith(1.5);
+        expect(mockSetters.setLandscapeCardPositionY).toHaveBeenCalledWith(-2.5);
+        expect(mockSetters.setCardBackPositionX).toHaveBeenCalledWith(-0.8);
+        expect(mockSetters.setLandscapeCardBackPositionY).toHaveBeenCalledWith(3.2);
+        expect(mockSetters.setLandscapeCardPositionX).not.toHaveBeenCalled();
+        expect(mockSetters.setCardPositionY).not.toHaveBeenCalled();
+        expect(mockSetters.setLandscapeCardBackPositionX).not.toHaveBeenCalled();
+        expect(mockSetters.setCardBackPositionY).not.toHaveBeenCalled();
+    });
+
+    it('labels the active profile using dimensions', () => {
+        const { rerender } = render(<CardSection />);
+        expect(screen.getByRole('group', { name: 'Portrait (Active)' })).toBeDefined();
+        mockState.pageWidth = 11;
+        mockState.pageHeight = 8.5;
+        rerender(<CardSection />);
+        expect(screen.getByRole('group', { name: 'Landscape (Active)' })).toBeDefined();
     });
 
     describe('back card offset', () => {
@@ -145,8 +186,10 @@ describe('CardSection', () => {
             mockState.useCustomBackOffset = true;
             rerender(<CardSection />);
 
-            expect(screen.getByText('Back Horizontal')).toBeDefined();
-            expect(screen.getByText('Back Vertical')).toBeDefined();
+            expect(screen.getByLabelText('Portrait Back Horizontal')).toBeDefined();
+            expect(screen.getByLabelText('Portrait Back Vertical')).toBeDefined();
+            expect(screen.getByLabelText('Landscape Back Horizontal')).toBeDefined();
+            expect(screen.getByLabelText('Landscape Back Vertical')).toBeDefined();
         });
     });
 });

@@ -1,3 +1,4 @@
+import { getOrientationOffsets, getPageOrientation } from "@/helpers/positionOffsets";
 import { Modal, ModalHeader, ModalBody, ModalFooter, Label, Button, Checkbox } from "flowbite-react";
 import { useState, useCallback, useMemo } from "react";
 import { useSettingsStore } from "@/store/settings";
@@ -24,10 +25,13 @@ export function PerCardOffsetModal({ isOpen, onClose }: PerCardOffsetModalProps)
   const pageWidth = useSettingsStore((state) => state.pageWidth);
   const pageHeight = useSettingsStore((state) => state.pageHeight);
   const pageUnit = useSettingsStore((state) => state.pageSizeUnit);
-  const pageOrientation = useSettingsStore((state) => state.pageOrientation);
+  const pageOrientation = getPageOrientation(pageWidth, pageHeight);
   const cardSpacingMm = useSettingsStore((state) => state.cardSpacingMm);
-  const cardPositionX = useSettingsStore((state) => state.cardPositionX);
-  const cardPositionY = useSettingsStore((state) => state.cardPositionY);
+  const cardPositionX = useSettingsStore((state) => getOrientationOffsets(state).cardPositionX);
+  const cardPositionY = useSettingsStore((state) => getOrientationOffsets(state).cardPositionY);
+  const useCustomBackOffset = useSettingsStore((state) => state.useCustomBackOffset);
+  const backPositionX = useSettingsStore((state) => getOrientationOffsets(state).cardBackPositionX);
+  const backPositionY = useSettingsStore((state) => getOrientationOffsets(state).cardBackPositionY);
 
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null);
@@ -207,7 +211,11 @@ export function PerCardOffsetModal({ isOpen, onClose }: PerCardOffsetModalProps)
       pageOrientation === 'portrait'
     );
 
-    // Add per-card offsets to settings
+    // The test sheet and real duplex output use the same orientation-specific calibration.
+    if (useCustomBackOffset) {
+      settings.backPositionOffsetXMm = backPositionX;
+      settings.backPositionOffsetYMm = backPositionY;
+    }
     settings.perCardOffsets = perCardBackOffsets;
     settings.includeCutGuides = includeCutGuides;
 
@@ -215,7 +223,7 @@ export function PerCardOffsetModal({ isOpen, onClose }: PerCardOffsetModalProps)
   }, [
     pageWidth, pageHeight, pageUnit, pageOrientation, columns, rows,
     bleedEdge, bleedEdgeWidth, bleedEdgeUnit,
-    cardSpacingMm, cardPositionX, cardPositionY,
+    cardSpacingMm, cardPositionX, cardPositionY, useCustomBackOffset, backPositionX, backPositionY,
     perCardBackOffsets, includeCutGuides
   ]);
 
@@ -240,7 +248,11 @@ export function PerCardOffsetModal({ isOpen, onClose }: PerCardOffsetModalProps)
       pageOrientation === 'portrait'
     );
 
-    // Add per-card offsets to settings
+    // The test sheet and real duplex output use the same orientation-specific calibration.
+    if (useCustomBackOffset) {
+      settings.backPositionOffsetXMm = backPositionX;
+      settings.backPositionOffsetYMm = backPositionY;
+    }
     settings.perCardOffsets = perCardBackOffsets;
     settings.includeCutGuides = includeCutGuides;
 
@@ -251,7 +263,7 @@ export function PerCardOffsetModal({ isOpen, onClose }: PerCardOffsetModalProps)
   }, [
     pageWidth, pageHeight, pageUnit, pageOrientation, columns, rows,
     bleedEdge, bleedEdgeWidth, bleedEdgeUnit,
-    cardSpacingMm, cardPositionX, cardPositionY,
+    cardSpacingMm, cardPositionX, cardPositionY, useCustomBackOffset, backPositionX, backPositionY,
     perCardBackOffsets, includeCutGuides,
     previewUrl
   ]);
