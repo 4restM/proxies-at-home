@@ -54,6 +54,14 @@ export const BUILTIN_CARDBACKS: CardbackOption[] = [
         origin: 'builtin',
     },
     {
+        id: 'cardback_builtin_tree',
+        name: 'Tree',
+        imageUrl: `${API_BASE}/api/cards/images/cardback/tree`,
+        source: 'Proxxied',
+        hasBuiltInBleed: true,  // Has 1/8" bleed built in
+        origin: 'builtin',
+    },
+    {
         id: 'cardback_builtin_blank',
         name: 'Blank (No Back)',
         imageUrl: '',  // No image - renders as plain white without cut guides

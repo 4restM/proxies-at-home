@@ -632,6 +632,7 @@ imageRouter.get("/mpc", async (req: Request, res: Response) => {
 const CARDBACK_MAP: Record<string, string> = {
   'mtg': 'mtg.png',
   'proxxied': 'proxxied.png',
+  'tree': 'tree.png',
 };
 
 const cardbacksDir = resolveCardbacksDir();
