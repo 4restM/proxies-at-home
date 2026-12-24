@@ -57,6 +57,15 @@ The web app is hosted at **https://proxxied.com**
 - **Keyboard Shortcuts** — Full keyboard support with a shortcuts reference panel
 - **Responsive** — Mobile-friendly with pull-to-refresh
 
+### Aligning card backs with Offset Check
+
+1. Choose **Offset Check** as the back for a few test cards. Start with both offsets at zero, use matching bleed widths on both sides, and enable front corner guides.
+2. Print one sheet at **100%** with your usual paper and feed method. For a portrait duplex print, flip on the long edge.
+3. Cut along the **front** guides. Turn the cards over and read where each black wedge starts. The small ticks represent 0.1 mm. Use the signed reading that starts past zero on each axis. For example, a right wedge at −1 and a top wedge at +0.5 mean move the backs 1 mm left and 0.5 mm down.
+4. Export **Fronts Only** at zero. Enter X under **Horizontal Offset** and Y under **Vertical Offset**, then export **Backs Only**. The combined Duplex Printing export applies the same offsets to both faces.
+
+Check several cards before printing a deck. If the readings drift across the sheet, check the paper guides and print scaling. Reset the offsets before exporting fronts again.
+
 ---
 
 ## Tech Stack

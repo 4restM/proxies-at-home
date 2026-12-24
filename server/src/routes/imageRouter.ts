@@ -635,6 +635,7 @@ const CARDBACK_MAP: Record<string, string> = {
   'tree': 'tree.png',
   'little-tree': 'little-tree.png',
   'little-tree-proxies': 'little-tree-proxies.png',
+  'offset-check': 'offset-check.png',
 };
 
 const cardbacksDir = resolveCardbacksDir();

@@ -85,6 +85,14 @@ export const BUILTIN_CARDBACKS: CardbackOption[] = [
         hasBuiltInBleed: true,
         origin: 'builtin',
     },
+    {
+        id: 'cardback_builtin_offset_check',
+        name: 'Offset Check',
+        imageUrl: `${API_BASE}/api/cards/images/cardback/offset-check`,
+        source: 'Proxxied',
+        hasBuiltInBleed: false,  // The four scales start at the trim edges.
+        origin: 'builtin',
+    },
 ];
 
 const BUILTIN_VERSION = 5; // Bump to force re-fetch of built-ins to fix previous corruption

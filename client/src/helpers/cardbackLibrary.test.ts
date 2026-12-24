@@ -95,6 +95,15 @@ describe('Cardback Library', () => {
             expect(trees.every(cb => cb.imageUrl && cb.hasBuiltInBleed)).toBe(true);
         });
 
+        it('keeps the offset scales at the trim edges when adding bleed', () => {
+            const gauge = BUILTIN_CARDBACKS.find(cb => cb.id === 'cardback_builtin_offset_check');
+            expect(gauge).toMatchObject({
+                name: 'Offset Check',
+                imageUrl: expect.stringContaining('/cardback/offset-check'),
+                hasBuiltInBleed: false,
+            });
+        });
+
         it('should not include classic-dots', () => {
             const classicDots = BUILTIN_CARDBACKS.find(cb => cb.id.includes('classic'));
             expect(classicDots).toBeUndefined();
