@@ -1,3 +1,4 @@
+import { TestCardButton } from "./Upload/TestCardButton";
 import fullLogo from "@/assets/fullLogo.png";
 import { logoSvg } from "@/assets";
 
@@ -79,7 +80,10 @@ export function UploadSection({ isCollapsed, onToggle, cardCount, mobile, onUplo
           <HR className={`my-0 dark:bg-gray-500 ${mobile ? 'landscape:hidden' : ''}`} />
 
           {/* Decklist Uploader */}
-          <DecklistUploader mobile={mobile} cardCount={cardCount} onUploadComplete={onUploadComplete} />
+          <div className="flex flex-col gap-2">
+            <DecklistUploader mobile={mobile} cardCount={cardCount} onUploadComplete={onUploadComplete} />
+            <TestCardButton onUploadComplete={onUploadComplete} />
+          </div>
 
           <HR className={`my-0 dark:bg-gray-500 ${mobile ? 'landscape:hidden' : ''}`} />
 

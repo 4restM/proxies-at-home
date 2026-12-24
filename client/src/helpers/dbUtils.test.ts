@@ -62,6 +62,16 @@ describe('dbUtils', () => {
         // so [5, 20] SHOULD be rebalanced to [10, 20].
     });
     describe('Image Management', () => {
+        it('deduplicates uploads by SHA-256 without Web Crypto on HTTP', async () => {
+            Object.assign(global.crypto, { subtle: undefined });
+            const { addUploadLibraryImage } = await import('./dbUtils');
+            const blob = new Blob(['abc'], { type: 'image/png' });
+            const id = await addUploadLibraryImage(blob, '-std', 'Test', false);
+            expect(id).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad-std');
+            expect(await addUploadLibraryImage(blob, '-std', 'Test', false)).toBe(id);
+            expect((await db.images.get(id))?.refCount).toBe(2);
+        });
+
         it('hashBlob should return a hex string', async () => {
             const blob = new Blob(['test content'], { type: 'text/plain' });
             // Mock crypto.subtle.digest if not available in test env, but jsdom usually has it.
